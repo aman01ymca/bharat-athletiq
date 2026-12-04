@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "topK": 5,
+  "cases": [
+    {"id":"women-sprint-state","query":"Show women’s 100 m runners from Maharashtra","expected":[["aanya-raut",12.04,"aanya-raut-4"],["ishita-kale",12.32,"ishita-kale-4"],["tanvi-patil",12.73,"tanvi-patil-4"]]},
+    {"id":"age-gender-trend-cutoff","query":"Find improving U20 women’s 100 m runners from Maharashtra under 12.3 seconds","expected":[["aanya-raut",12.04,"aanya-raut-4"]],"reason":"under 12.3 s","highlight":"from 12.76 s to 12.04 s","highlightRecords":["aanya-raut-1","aanya-raut-4"]},
+    {"id":"strict-time-cutoff","query":"Women’s 100 m under 12.04 seconds","expected":[]},
+    {"id":"inclusive-time-cutoff","query":"Women’s 100 m at most 12.04 seconds","expected":[["aanya-raut",12.04,"aanya-raut-4"]],"reason":"at most 12.04 s"},
+    {"id":"district-alias","query":"U18 girls 100m from Satara","expected":[["tanvi-patil",12.73,"tanvi-patil-4"]]},
+    {"id":"two-known-districts","query":"Women’s 100 m in Pune or Nashik","expected":[["aanya-raut",12.04,"aanya-raut-4"],["ishita-kale",12.32,"ishita-kale-4"]]},
+    {"id":"filter-only","query":"","filters":{"event":"100 m","age":"U20","category":"Women","district":"Nashik","status":"verified"},"expected":[["ishita-kale",12.32,"ishita-kale-4"]]},
+    {"id":"conflicting-filter","query":"Women’s 100 m","filters":{"category":"Men"},"expected":[]},
+    {"id":"200m","query":"Find U18 boys running 200 m in Maharashtra faster than 22.90 s","expected":[["arjun-jadhav",22.67,"arjun-jadhav-4"]]},
+    {"id":"400m-fastest","query":"Fastest 400 m runners","expected":[["vihaan-shinde",48.82,"vihaan-shinde-4"],["kavya-hegde",57.92,"kavya-hegde-4"]]},
+    {"id":"800m-cutoff","query":"Find U20 women running 800 m under 145 seconds in Rajasthan","expected":[["meera-rathore",141.56,"meera-rathore-4"]],"reason":"under 145 s"},
+    {"id":"long-jump-cutoff","query":"U18 women’s long jump over 5.6 metres in Karnataka","expected":[["sahana-gowda",5.66,"sahana-gowda-4"]],"reason":"over 5.6 m"},
+    {"id":"distance-inclusive","query":"U18 men’s long jump at least 6.28 metres","expected":[["reyansh-more",6.28,"reyansh-more-4"]],"reason":"at least 6.28 m"},
+    {"id":"distance-strict","query":"U18 men’s long jump over 6.28 metres","expected":[]},
+    {"id":"javelin-rank","query":"Furthest javelin marks","expected":[["dev-bhati",52.34,"dev-bhati-4"],["simran-dhillon",43.10,"simran-dhillon-4"]],"unverified":["simran-dhillon-4"]},
+    {"id":"unverified-qualifying-mark","query":"Women’s javelin over 42 m","expected":[["simran-dhillon",43.10,"simran-dhillon-4"]],"unverified":["simran-dhillon-4"],"reason":"awaits independent meet verification"},
+    {"id":"verified-evidence-only","query":"Verified women’s javelin over 42 m","expected":[]},
+    {"id":"review-filter","query":"100 m","filters":{"district":"Ludhiana","category":"Men","status":"review"},"expected":[["veer-sandhu",11.76,"veer-sandhu-4"]],"unverified":["veer-sandhu-4"]},
+    {"id":"evidence-vs-pb","query":"Simran Dhillon","expected":[["simran-dhillon",40.80,"simran-dhillon-3"]],"highlight":"trend includes a result under review","highlightRecords":["simran-dhillon-1","simran-dhillon-4"]},
+    {"id":"unknown-athlete","query":"Zara Fictional","expected":[]},
+    {"id":"unknown-location","query":"100 m runners from Pune or Delhi","expected":[],"clarification":"outside the current coverage"},
+    {"id":"unsupported-sport","query":"Find athletes for swimming","expected":[],"clarification":"Choose one of these events"},
+    {"id":"wrong-unit","query":"400 m over 4 metres","expected":[],"clarification":"cutoff in seconds"},
+    {"id":"ambiguous-event","query":"Women’s 100 m or 200 m from Maharashtra","expected":[],"clarification":"Choose one event"},
+    {"id":"need-event","query":"Show the fastest athletes from Maharashtra","expected":[],"clarification":"Choose an event"}
+  ]
+}

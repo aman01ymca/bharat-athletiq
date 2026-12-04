@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+/sarvam_api_key.txt
+/.athletiq/
+/test-results/
+/scout-eval.json
+/.vercel/
+
+/previews/
+/scoutiq_blueprint.pdf
+/Product-Faculty-*.png

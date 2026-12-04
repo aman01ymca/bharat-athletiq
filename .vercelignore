@@ -1,0 +1,11 @@
+/.athletiq/
+/.env*
+/.git/
+/.vercel/
+/node_modules/
+/dist/
+/test-results/
+/scout-eval.json
+/sarvam_api_key.txt
+/*.pdf
+/*.png

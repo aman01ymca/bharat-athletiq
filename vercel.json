@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "regions": ["bom1"],
+  "rewrites": [
+    { "source": "/api/access", "destination": "/api/host?athletiqRoute=access" },
+    { "source": "/api/access/:action(login|logout)", "destination": "/api/host?athletiqRoute=access/:action" },
+    { "source": "/api/access/otp/:action", "destination": "/api/host?athletiqRoute=access/otp/:action" },
+    { "source": "/api/catalog", "destination": "/api/host?athletiqRoute=catalog" },
+    { "source": "/api/scout/:route*", "destination": "/api/host?athletiqRoute=scout/:route*" },
+    { "source": "/api/intake/:route*", "destination": "/api/host?athletiqRoute=intake/:route*" }
+  ]
+}
