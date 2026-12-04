@@ -37,6 +37,7 @@ test.afterEach(async () => {
 async function serve(app) {
   activeApp = app;
   app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+  app.get(["/athlete", "/scout"], (_req, res) => res.sendFile(fileURLToPath(new URL("../dist/index.html", import.meta.url))));
   server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   return "http://127.0.0.1:" + server.address().port;

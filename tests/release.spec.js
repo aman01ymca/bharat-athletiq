@@ -16,6 +16,7 @@ const dateOfBirth = "2007-01-01";
 test.beforeAll(async () => {
   site = createScoutApi({ BHARAT_INTAKE_DB_PATH: ":memory:" });
   site.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+  site.get(["/athlete", "/scout"], (_req, res) => res.sendFile(fileURLToPath(new URL("../dist/index.html", import.meta.url))));
   server = site.listen(0, "127.0.0.1");
   await once(server, "listening");
   origin = "http://127.0.0.1:" + server.address().port;
@@ -52,8 +53,22 @@ function csvFixture(name) {
   };
 }
 
+test("Role entry keeps athlete submissions separate from scouting", async ({ page }) => {
+  await page.goto(origin);
+  await page.getByRole("link", { name: /^Athlete/ }).click();
+  await expect(page).toHaveURL(/\/athlete$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Performance proof" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Scout workspace" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Choose workspace" }).click();
+  await page.getByRole("link", { name: /Scout \/ Meet organizer/ }).click();
+  await expect(page).toHaveURL(/\/scout$/);
+  await expect(page.getByRole("link", { name: "Meet organizer intake" })).toBeVisible();
+});
+
 test("Discover ranks athletes, opens the cited result and exports a persistent shortlist", async ({ page }) => {
   await page.goto(origin);
+  await page.getByRole("link", { name: /Scout \/ Meet organizer/ }).click();
   await scout(page, "Women’s 100 m in Maharashtra");
   const list = resultList(page);
   await expect(list.getByRole("heading")).toHaveText(["Aanya Raut", "Ishita Kale", "Tanvi Patil"]);
@@ -80,6 +95,7 @@ test("Discover ranks athletes, opens the cited result and exports a persistent s
 
 test("Scout chat summarizes the evidence, carries refinements forward, and resets", async ({ page }) => {
   await page.goto(origin);
+  await page.getByRole("link", { name: /Scout \/ Meet organizer/ }).click();
   await scout(page, "Women’s 100 m in Maharashtra");
   const chat = page.getByRole("log", { name: "Scout conversation" });
   await expect(chat).toContainText("Aanya Raut ranks first");
@@ -100,6 +116,7 @@ test("Scout chat summarizes the evidence, carries refinements forward, and reset
 test("Discover handles empty results, clarification and retry on a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin);
+  await page.getByRole("link", { name: /Scout \/ Meet organizer/ }).click();
   await scout(page, "Women’s 100 m under 12.04 seconds");
   await expect(page.getByRole("heading", { name: noMatch })).toBeVisible();
   await scout(page, "400 m over 4 metres");
@@ -207,7 +224,7 @@ for (const withId of [false, true]) {
     const { id, nameCheck } = await submittedResponse.json();
     expect(nameCheck.code).toBe(withId ? "matched" : "no_id");
     await expect(page.getByRole("heading", { name: "Result added to Discover" })).toBeVisible();
-    await page.getByRole("button", { name: "Open Discover" }).click();
+    await page.goto(origin + "/scout");
     await scout(page, name);
     const list = resultList(page);
     await expect(list).toContainText(status);

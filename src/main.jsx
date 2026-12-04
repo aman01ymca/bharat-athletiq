@@ -38,7 +38,7 @@ function hydrateCatalog(payload) {
 
 function readLocation() {
   const params = new URLSearchParams(location.search);
-  const page = nav.some(item => item.id === params.get("view")) ? params.get("view") : "discover";
+  const page = location.pathname.replace(/\/$/, "") === "/athlete" ? "athlete" : nav.some(item => item.id === params.get("view")) ? params.get("view") : "discover";
   const filters = Object.fromEntries(Object.keys(emptyFilters).map(key => [key, params.get(key) || ""]));
   const sort = sortModes.includes(params.get("sort")) ? params.get("sort") : "default";
   return { page, filters, sort, query: params.get("q") || "", athleteId: params.get("athlete") || "", sourceId: params.get("source") || "", recordId: params.get("record") || "" };
@@ -46,14 +46,14 @@ function readLocation() {
 
 function makeUrl(state) {
   const params = new URLSearchParams();
-  if (state.page !== "discover") params.set("view", state.page);
+  if (!["discover", "athlete"].includes(state.page)) params.set("view", state.page);
   if (state.query) params.set("q", state.query);
   for (const [key, value] of Object.entries(state.filters)) if (value) params.set(key, value);
   if (state.sort !== "default") params.set("sort", state.sort);
   if (state.athleteId) params.set("athlete", state.athleteId);
   if (state.sourceId) params.set("source", state.sourceId);
   if (state.recordId) params.set("record", state.recordId);
-  return location.pathname + (params.size ? "?" + params : "");
+  return (state.page === "athlete" ? "/athlete" : "/scout") + (params.size ? "?" + params : "");
 }
 
 function loadSaved() {
@@ -301,6 +301,7 @@ function App() {
   }
 
   useEffect(() => {
+    if (page === "athlete") return;
     const controller = new AbortController();
     fetch("/api/catalog", { signal: controller.signal }).then(response => {
       if (!response.ok) throw new Error("Catalog unavailable");
@@ -309,7 +310,7 @@ function App() {
       if (!controller.signal.aborted) setCatalog(hydrateCatalog(payload));
     }).catch(() => {});
     return () => controller.abort();
-  }, [catalogRevision]);
+  }, [catalogRevision, page === "athlete"]);
 
   useEffect(() => {
     function onPop() {
@@ -421,25 +422,25 @@ function App() {
   if (sort === "progress") list.sort((a, b) => (b.improvement ?? -Infinity) - (a.improvement ?? -Infinity));
   if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "en-IN"));
   const limited = page === "discover" && !isScoutSearch && !expandedHome && list.length > 6;
-  const profile = byId.get(athleteId);
+  const profile = page !== "athlete" && byId.get(athleteId);
   const current = nav.find(item => item.id === page);
 
-  return <div className="app-shell">
+  return <div className={page === "athlete" ? "athlete-shell" : "app-shell"}>
     <a className="skip-link" href="#main">Skip to content</a>
-    <aside className="sidebar">
-      <a className="brand-link" href={makeUrl(routeFor("discover"))} onClick={event => follow(event, () => openPage("discover"))}><Logo /></a>
+    {page !== "athlete" && <aside className="sidebar">
+      <a className="brand-link" href="/" aria-label="Choose workspace"><Logo /></a>
       <nav aria-label="Scout workspace" className="main-nav">
         <div className="nav-caption">Scout workspace</div>
-        {nav.map(({ id, text, icon: Icon }) => <a key={id} href={makeUrl(routeFor(id))}
+        {nav.filter(item => item.id !== "athlete").map(({ id, text, icon: Icon }) => <a key={id} href={makeUrl(routeFor(id))}
           onClick={event => follow(event, () => openPage(id))} aria-current={page === id ? "page" : undefined}>
           <Icon size={18} aria-hidden="true" /><span>{text}</span>
           {id === "shortlist" && saved.length > 0 && <span className="nav-count">{countFormat.format(saved.length)}</span>}
         </a>)}
       </nav>
       <div className="sidebar-foot"><div className="demo-symbol"><FlaskConical size={17} aria-hidden="true" /></div><div><strong>{workspaceLabel}</strong><span>Track and field records</span></div></div>
-    </aside>
+    </aside>}
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumbs"><span>Scout workspace</span><ChevronRight size={14} aria-hidden="true" /><strong>{current.text}</strong></div>
+      <header className="topbar"><div className="breadcrumbs"><a href="/">Choose workspace</a><ChevronRight size={14} aria-hidden="true" /><strong>{current.text}</strong></div>
         <div className="topbar-session">
           <span className="sample-label"><span aria-hidden="true" />{workspaceLabel}</span>
           {pilot && (access.role
@@ -448,6 +449,7 @@ function App() {
         </div>
       </header>
       <main id="main" tabIndex={-1}>
+        {intakePage && !canIntake && <section className="role-banner"><h1>{page === "athlete" ? "Athlete workspace" : "Meet organizer intake"}</h1></section>}
         {pilot && !access.role && (showSignIn || intakePage) && (
           page === "athlete" && !access.athleteSignup && access.otpChannels?.length
             ? <AthleteOtpSignIn channels={access.otpChannels} onSession={updateSession} />
@@ -458,7 +460,7 @@ function App() {
         {intakePage && access?.mode === "demo" && <section className="panel intake-start">
           <h1>Explore the sample workspace</h1>
           <p>Discover uses fictional competition records. Submissions are available in the invited pilot.</p>
-          <Button onClick={() => openPage("discover")}>Open Discover</Button>
+          <a href="/">Choose workspace</a>
         </section>}
         {intakePage && pilot && access.role && !canIntake && <section className="panel intake-start">
           <h1>This workspace needs a different account</h1>
@@ -495,7 +497,7 @@ function App() {
         {limited && <div className="show-all"><Button onClick={() => setExpandedHome(true)} variant="outline">Show all {countFormat.format(list.length)} athletes <ChevronDown size={15} aria-hidden="true" /></Button></div>}
         {page === "records" && <CompetitionRecords sourceId={sourceId} recordId={recordId} sourceLink={sourceLink} athleteLink={athleteLink} sources={catalog.sourceRecords} />}
         {page === "intake" && canIntake && <Intake hosted={pilot} onPublished={() => setCatalogRevision(value => value + 1)} onDiscover={() => openPage("discover")} />}
-        {page === "athlete" && canIntake && <AthletePortal hosted={pilot} onPublished={() => setCatalogRevision(value => value + 1)} onDiscover={() => openPage("discover")} />}
+        {page === "athlete" && canIntake && <AthletePortal hosted={pilot} onPublished={() => setCatalogRevision(value => value + 1)} />}
       </main>
     </div>
     <div className="sr-only" role="status">{announcement}</div>
@@ -511,4 +513,24 @@ function App() {
   </div>;
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+function RoleEntry() {
+  return <main className="role-entry">
+    <header><Logo /></header>
+    <div className="role-stage">
+      <img src="/images/track-sprint.webp" alt="" fetchPriority="high" />
+      <div className="lane-ribbon" aria-hidden="true" />
+      <h1>Choose your<br />workspace.</h1>
+    </div>
+    <div className="role-choices">
+      <a href="/athlete"><strong>Athlete</strong><span>Upload your competition records.</span><b aria-hidden="true">↗</b></a>
+      <a href="/scout"><strong>Scout / Meet organizer</strong><span>Discover athletes or publish meet results.</span><b aria-hidden="true">↗</b></a>
+    </div>
+  </main>;
+}
+
+const entryParams = new URLSearchParams(location.search);
+const legacyRoute = ["view", "q", "athlete", "source", "record", "sort", ...Object.keys(emptyFilters)].some(key => entryParams.has(key));
+if (location.pathname === "/" && legacyRoute) {
+  history.replaceState(null, "", makeUrl(readLocation()) + location.hash);
+}
+createRoot(document.getElementById("root")).render(location.pathname === "/" ? <RoleEntry /> : <App />);

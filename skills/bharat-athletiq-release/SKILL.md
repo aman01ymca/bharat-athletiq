@@ -28,3 +28,5 @@ Run from the ScoutIQ workspace with Node 24. The release check uses fictional fi
 - **Hosted deployment** — Verify the anonymous catalog and intake denial on the default Vercel domain. Check that drafts and legacy private results are excluded from public search, newly public results have explicit uploader consent, and original files remain private. Exercise two organizer accounts and an athlete with synthetic records.
 
 For the athlete upload and proof privacy checks, run [the live smoke script](../../scripts/verify-hosted-pilot.mjs) with `ATHLETIQ_SMOKE_URL`, `ATHLETIQ_SMOKE_STORAGE_URL`, a unique `ATHLETIQ_SMOKE_LABEL`, and `ATHLETIQ_SMOKE_{ATHLETE,SCOUT,ORGANIZER}_{EMAIL,PASSWORD}` set for disposable accounts. After the run, unpublish the synthetic results and revoke the temporary roles.
+
+- Check that the landing page opens both role paths, athletes can upload, and scouts can search and open organizer intake. Refresh each path and check legacy workspace links.

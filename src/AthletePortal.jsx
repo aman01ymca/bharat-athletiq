@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, FileUp, Fingerprint, ShieldCheck } from "lucide-react";
+import { FileUp, Fingerprint, ShieldCheck } from "lucide-react";
 import { Button, Status } from "./ui.jsx";
 
 const api = "/api/intake/athlete";
@@ -35,7 +35,7 @@ function Field({ label, issue, children }) {
     {issue && <small className="field-error">{issue}</small>}</label>;
 }
 
-export function AthletePortal({ onPublished, onDiscover, hosted = false }) {
+export function AthletePortal({ onPublished, hosted = false }) {
   const uploadLimit = hosted ? 3 : 10;
   const [profile, setProfile] = useState(emptyProfile);
   const [job, setJob] = useState(null);
@@ -218,7 +218,7 @@ export function AthletePortal({ onPublished, onDiscover, hosted = false }) {
       <p><Status verified={false} nameCheck={job.nameCheck} /></p>
       <p>{job.nameCheck?.reason}</p>
       <p className="intake-muted">The scout can review your performance evidence and decide how to follow up.</p>
-      <div className="athlete-actions"><Button onClick={onDiscover}>Open Discover <ArrowRight size={16} aria-hidden="true" /></Button>
+      <div className="athlete-actions">
         <Button variant="outline" onClick={() => {
           setJob(null); setResult(null);
           try { sessionStorage.removeItem("athletiq-athlete-job"); } catch { /* Optional recovery. */ }

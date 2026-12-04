@@ -5,6 +5,8 @@
   "outputDirectory": "dist",
   "regions": ["bom1"],
   "rewrites": [
+    { "source": "/athlete", "destination": "/index.html" },
+    { "source": "/scout", "destination": "/index.html" },
     { "source": "/api/access", "destination": "/api/host?athletiqRoute=access" },
     { "source": "/api/access/:action(login|logout)", "destination": "/api/host?athletiqRoute=access/:action" },
     { "source": "/api/access/otp/:action", "destination": "/api/host?athletiqRoute=access/otp/:action" },
