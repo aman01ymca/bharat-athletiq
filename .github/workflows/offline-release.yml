@@ -1,0 +1,33 @@
+name: Bharat AthletiQ release verification
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline release checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm test
+      - name: Score golden queries
+        run: node evals/run-scout.js > scout-eval.json
+      - run: npm run test:integration
+      - name: Store reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: offline-release-results
+          path: |
+            scout-eval.json
+            test-results/**/trace.zip
